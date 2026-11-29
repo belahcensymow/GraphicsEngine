@@ -5,19 +5,16 @@ layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec2 aTexCoord;
 out vec3 FragPosView;
 out vec3 NormalView;
-out vec3 LightPosView;
 out vec2 TexCoords;
 out vec3 Normal;
 uniform mat4 Model;
 uniform mat4 View;
 uniform mat4 Projection;
-uniform vec3 lightPos;
 void main()
 {
     FragPosView = vec3(View * Model * vec4(aPos, 1.0f));
     gl_Position = Projection * vec4(FragPosView, 1.0f);
     NormalView = mat3(transpose(inverse(View * Model))) * aNormal;
-    LightPosView = vec3(View * vec4(lightPos, 1.0f));
     TexCoords = aTexCoord;
     Normal = aNormal;
 }
@@ -77,7 +74,6 @@ uniform SpotLight spotLight;
 uniform mat4 View;
 in vec3 FragPosView;
 in vec3 NormalView;
-in vec3 LightPosView;
 in vec2 TexCoords;
 in vec3 Normal;
 out vec4 fragColor;
@@ -98,7 +94,6 @@ void main()
 
     result += CalculateSpotLight(spotLight, norm, FragPosView, viewDir);
     fragColor = vec4(result, 1.0);
-    // fragColor = vec4(CalculateDirectionalLight(dirLight, norm, viewDir), 1.0);
 }
 
 vec3 CalculateDirectionalLight(DirLight light, vec3 normal, vec3 viewDir)

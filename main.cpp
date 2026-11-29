@@ -1,9 +1,14 @@
 #include "Camera.h"
-#include "Mathematics.h"
+// #include "Mathematics.h"
 #include "Object3D.h"
+#include "DirectionalLight.h"
+#include "PointLight.h"
+#include "SpotLight.h"
 #include "Shared.h"
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
+#include <array>
+#include <string>
 #include <vector>
 
 float lastX = 400, lastY = 300;
@@ -97,53 +102,22 @@ int main() {
   Model backpackModel("resources/backpack/backpack.obj");
   Object3D backpack(backpackModel, shader);
   Object3D cube(cubeModel, shader);
-  Object3D lightSource(cubeModel, lightShader);
-  lightSource.SRT({0.2f, 0.2f, 0.2f}, {40.0f, 30.0f, 0.0f}, {1.2f, 1.0f, 2.0f});
-  shader.setUniform3fv("lightPos", lightSource.Position.data());
   Texture boxTexture("resources/container2.png", "material.Diffuse");
   Texture boxTextureSpecular("resources/container2_specular.png", "material.Specular");
   shader.setFloat("material.Shininess", 64.0f);
+  DirectionalLight directionalLight(cubeModel, lightShader , shader);
+  directionalLight.SRT({0.2f, 0.2f, 0.2f}, {40.0f, 30.0f, 0.0f}, {1.2f, 1.0f, 2.0f});
+
   shader.setUniform3fv("dirLight.Ambient", 0.2f, 0.2f, 0.2f);
   shader.setUniform3fv("dirLight.Diffuse", 0.5f, 0.5f, 0.5f);
   shader.setUniform3fv("dirLight.Specular", 1.0f, 1.0f, 1.0f);
   shader.setUniform3fv("dirLight.Direction", -0.2f, -1.0f, -0.3f);
+
   std::array<float, 3> pointLightsPositions[] = {{0.7f, 0.2f, 2.0f}, {2.3f, -3.3f, -4.0f}, {-4.0f, 2.0f, -12.0f}, {0.0f, 0.0f, -3.0f}};
-  shader.setUniform3fv("pointLights[0].Position", pointLightsPositions[0].data());
-  shader.setUniform3fv("pointLights[0].Ambient", 0.05f, 0.05f, 0.05f);
-  shader.setUniform3fv("pointLights[0].Diffuse", 0.8f, 0.8f, 0.8f);
-  shader.setUniform3fv("pointLights[0].Specular", 1.0f, 1.0f, 1.0f);
-  shader.setFloat("pointLights[0].Constant", 1.0f);
-  shader.setFloat("pointLights[0].Linear", 0.09f);
-  shader.setFloat("pointLights[0].Quadratic", 0.032f);
-  shader.setUniform3fv("pointLights[1].Position", pointLightsPositions[1].data());
-  shader.setUniform3fv("pointLights[1].Ambient", 0.05f, 0.05f, 0.05f);
-  shader.setUniform3fv("pointLights[1].Diffuse", 0.8f, 0.8f, 0.8f);
-  shader.setUniform3fv("pointLights[1].Specular", 1.0f, 1.0f, 1.0f);
-  shader.setFloat("pointLights[1].Constant", 1.0f);
-  shader.setFloat("pointLights[1].Linear", 0.09f);
-  shader.setFloat("pointLights[1].Quadratic", 0.032f);
-  shader.setUniform3fv("pointLights[2].Position", pointLightsPositions[2].data());
-  shader.setUniform3fv("pointLights[2].Ambient", 0.05f, 0.05f, 0.05f);
-  shader.setUniform3fv("pointLights[2].Diffuse", 0.8f, 0.8f, 0.8f);
-  shader.setUniform3fv("pointLights[2].Specular", 1.0f, 1.0f, 1.0f);
-  shader.setFloat("pointLights[2].Constant", 1.0f);
-  shader.setFloat("pointLights[2].Linear", 0.09f);
-  shader.setFloat("pointLights[2].Quadratic", 0.032f);
-  shader.setUniform3fv("pointLights[3].Position", pointLightsPositions[3].data());
-  shader.setUniform3fv("pointLights[3].Ambient", 0.05f, 0.05f, 0.05f);
-  shader.setUniform3fv("pointLights[3].Diffuse", 0.8f, 0.8f, 0.8f);
-  shader.setUniform3fv("pointLights[3].Specular", 1.0f, 1.0f, 1.0f);
-  shader.setFloat("pointLights[3].Constant", 1.0f);
-  shader.setFloat("pointLights[3].Linear", 0.09f);
-  shader.setFloat("pointLights[3].Quadratic", 0.032f);
-  shader.setUniform3fv("spotLight.Ambient", 0.0f, 0.0f, 0.0f);
-  shader.setUniform3fv("spotLight.Diffuse", 1.0f, 1.0f, 1.0f);
-  shader.setUniform3fv("spotLight.Specular", 1.0f, 1.0f, 1.0f);
-  shader.setFloat("spotLight.Constant", 1.0f);
-  shader.setFloat("spotLight.Linear", 0.09f);
-  shader.setFloat("spotLight.Quadratic", 0.032f);
-  shader.setFloat("spotLight.CutOff", std::cosf(radians(12.5f)));
-  shader.setFloat("spotLight.OuterCutOff", std::cosf(radians(15.0f)));
+  std::vector<PointLight> pointLights;
+  for (unsigned int i = 0; i <= pointLightsPositions->size(); i++)
+      pointLights.emplace_back(cubeModel, lightShader, shader, "pointLights["+ std::to_string(i) + "]", pointLightsPositions[i]);
+  SpotLight spotLight(cubeModel, lightShader, shader);
   Camera camera;
   float currentFrame = glfwGetTime();
   float lastFrame = 0;
@@ -156,7 +130,6 @@ int main() {
       {1.3f, -2.0f, -2.5f},   {1.5f, 2.0f, -2.5f},  {1.5f, 0.2f, -1.5f},
       {-1.3f, 1.0f, -1.5f},
   };
-  std::cout << "Entering loop" << std::endl;
   while (!glfwWindowShouldClose(window)) {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     currentFrame = glfwGetTime();
@@ -175,7 +148,9 @@ int main() {
     }
     // cube.rotate(glfwGetTime()*10, glfwGetTime()*15, 0, ABSOLUTE);
     backpack.draw();
-    lightSource.draw();
+    directionalLight.draw();
+    for (PointLight& pointLight : pointLights) pointLight.draw();
+    spotLight.draw();
     glfwSwapBuffers(window);
     glfwPollEvents();
   }

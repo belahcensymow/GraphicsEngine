@@ -41,8 +41,4 @@ void Texture::unbind()
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-Texture::~Texture()
-{
-    std::cout << "Deleting Texture id: " << texture << std::endl;
-    glDeleteTextures(1, &texture);
-}
+Texture::~Texture() { glDeleteTextures(1, &texture); }
