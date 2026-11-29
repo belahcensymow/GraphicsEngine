@@ -3,7 +3,6 @@
 #include "Mesh.h"
 #include "Shared.h"
 #include "Texture.h"
-#include "Mathematics.h"
 #include <array>
 #include <sys/types.h>
 

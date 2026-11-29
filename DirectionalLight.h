@@ -1,3 +1,4 @@
+#pragma once
 #include "Mesh.h"
 #include "Object3D.h"
 #include "Shared.h"

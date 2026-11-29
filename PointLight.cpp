@@ -1,5 +1,4 @@
 #include "PointLight.h"
-#include "Mesh.h"
 #include "Object3D.h"
 #include <array>
 #include <string>

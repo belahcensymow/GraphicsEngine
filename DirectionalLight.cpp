@@ -1,5 +1,4 @@
 #include "DirectionalLight.h"
-#include "Mesh.h"
 #include "Object3D.h"
 #include <array>
 

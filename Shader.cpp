@@ -1,4 +1,3 @@
-#include "Mathematics.h"
 #include "Shared.h"
 #include "Shader.h"
 #include <fstream>

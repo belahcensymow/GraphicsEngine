@@ -1,5 +1,4 @@
 #include "Mathematics.h"
-#include "Shared.h"
 #include "math.h"
 #include <array>
 std::array<float, 16> SRT(const std::array<float, 3>& scale, const std::array<float, 3>& rotation, const std::array<float, 3>& translation)

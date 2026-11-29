@@ -1,3 +1,4 @@
+#pragma once
 #include "Shared.h"
 #include "Texture.h"
 

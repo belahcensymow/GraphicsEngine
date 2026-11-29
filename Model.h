@@ -1,3 +1,4 @@
+#pragma once
 #include "Mesh.h"
 #include "Shared.h"
 #include "Texture.h"
@@ -7,7 +8,6 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 #include <deque>
-#include <vector>
 
 class Model
 {

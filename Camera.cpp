@@ -1,10 +1,6 @@
 #include "Camera.h"
-#include "Mathematics.h"
 #include "Shader.h"
-#include "Shared.h"
 #include <GLFW/glfw3.h>
-#include <array>
-#include <cmath>
 
 Camera::Camera()
 {
@@ -12,8 +8,32 @@ Camera::Camera()
     Rotation = {0,0,0};
     Scale    = {1,1,1};
 }
-void Camera::getInput(Shader &shader, GLFWwindow *window, float &deltaTime)
+
+void Camera::updateMouse(GLFWwindow* window)
 {
+    double xpos, ypos;
+    glfwGetCursorPos(window, &xpos, &ypos);
+    if (mouseFirst)
+    {
+        lastX = xpos;
+        lastY = ypos;
+        mouseFirst = false;
+    }
+    Rotation[1] += (xpos - lastX) * sensitivity;
+    Rotation[0] += (lastY - ypos) * sensitivity;
+    lastX = xpos;
+    lastY = ypos;
+}
+
+
+
+void Camera::getInput(Shader &shader, GLFWwindow *window)
+{
+    float currentFrame = glfwGetTime();
+    if (lastFrame < 0) lastFrame = currentFrame;
+    float deltaTime = currentFrame - lastFrame;
+    lastFrame = currentFrame;
+    updateMouse(window);
     cameraSpeed = 50 * deltaTime;
     if(glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) goForward();
     if(glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) goBackward();

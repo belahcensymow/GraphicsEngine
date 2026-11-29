@@ -1,22 +1,6 @@
-#include "Mesh.h"
+#pragma once
 #include "Object3D.h"
 #include "Shared.h"
-
-/*
-    struct SpotLight
-    {
-        float CutOff;
-        float OuterCutOff;
-
-        float Constant;
-        float Linear;
-        float Quadratic;
-
-        vec3 Ambient;
-        vec3 Diffuse;
-        vec3 Specular;
-    };
- */
 
 class SpotLight: public Object3D
 {

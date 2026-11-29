@@ -8,6 +8,7 @@
 #include <vector>
 #include <string>
 #include <array>
+#include "Mathematics.h"
 
 struct Vertex
 {
@@ -42,14 +43,6 @@ enum LightType
     SPOT_LIGHT,
 };
 
-struct ProjectionParameters
-{
-    float FOV = 45;
-    float aspectRatio = 4.0f/3.0f;
-    float near = 0.1f;
-    float far = 100.0f;
-};
-
 struct DirLightParams
 {
     std::array<float, 3> Ambient = {0.2f, 0.2f, 0.2f};
@@ -71,8 +64,8 @@ struct PointLightParams
 };
 struct SpotLightParams
 {
-    float CutOff =      std::cosf(12.5f * 3.14159265f / 180.0f);
-    float OuterCutOff = std::cosf(15.0f * 3.14159265f / 180.0f);
+    float CutOff =      std::cosf(radians(12.5f));
+    float OuterCutOff = std::cosf(radians(15.0f));
 
     float Constant = 1.0f;
     float Linear = 0.09f;

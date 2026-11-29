@@ -1,5 +1,5 @@
 #pragma once
-#include "Mathematics.h"
+#include "Shared.h"
 #include <array>
 #include <memory>
 #include "Mesh.h"

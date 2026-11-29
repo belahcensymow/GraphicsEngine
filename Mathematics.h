@@ -1,7 +1,14 @@
 #pragma once
-#include "Shared.h"
 #include <array>
 #include <cmath>
+
+struct ProjectionParameters
+{
+    float FOV = 45;
+    float aspectRatio = 4.0f/3.0f;
+    float near = 0.1f;
+    float far = 100.0f;
+};
 
 std::array<float, 16> SRT(const std::array<float, 3>& scale, const std::array<float, 3>& rotation, const std::array<float, 3>& translation);
 std::array<float, 16> scale (const std::array<float, 3>& Scale);

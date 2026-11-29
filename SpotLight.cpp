@@ -1,6 +1,4 @@
 #include "SpotLight.h"
-#include "Mathematics.h"
-#include "Mesh.h"
 #include "Object3D.h"
 #include <array>
 #include <cmath>

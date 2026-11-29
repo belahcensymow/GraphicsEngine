@@ -1,27 +1,35 @@
 #pragma once
-#include "Shared.h"
-#include "Mathematics.h"
+#include "GL/glew.h"
 #include <GLFW/glfw3.h>
+#include "Shared.h"
 
 class Shader;
 
 class Camera
 {
     public:
-        float cameraSpeed = 1;
+        float lastX = 400, lastY = 300;
+        float offsetX = 0, offsetY = 0;
+        float sensitivity = 0.1f;
+        bool mouseFirst = true;
+        float lastFrame = -1.0f;
+
+        void updateMouse(GLFWwindow* window);
+
+
+        float cameraSpeed = 2.5;
         std::array<float, 3> Position;
         std::array<float, 3> Rotation;
         std::array<float, 3> Scale;
         std::array<float, 16> View;
         Camera();
-        void getInput(Shader &shader, GLFWwindow *window, float &deltaTime);
+        void getInput(Shader &shader, GLFWwindow *window);
         std::array<float, 3> getPosition();
         std::array<float, 3> getDirection(std::array<float, 3> targetPosition);
         std::array<float, 3> getRight(std::array<float, 3> targetPosition);
         std::array<float, 3> getUp(std::array<float, 3> targetPosition);
         std::array<float, 3> lookAt(std::array<float, 3> targetPosition);
         void applyView(Shader &shader, std::string uniformName = "View");
-        void applyView(Shader &shader);
         std::array<float, 3> getFront();
         std::array<float, 3> getTargetPosition();
         std::array<float, 16> ViewMatrix();
