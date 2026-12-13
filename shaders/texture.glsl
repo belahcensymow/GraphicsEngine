@@ -66,7 +66,7 @@ struct SpotLight
     vec3 Diffuse;
     vec3 Specular;
 };
-#define NR_POINT_LIGHTS 4
+#define NR_POINT_LIGHTS 1
 uniform Material material;
 uniform DirLight dirLight;
 uniform PointLight pointLights[NR_POINT_LIGHTS];
@@ -81,19 +81,27 @@ out vec4 fragColor;
 vec3 CalculateDirectionalLight(DirLight light, vec3 normal, vec3 viewDir);
 vec3 CalculatePointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir);
 vec3 CalculateSpotLight(SpotLight light, vec3 normal, vec3 fragPos,vec3 viewDir);
+float LinearizeDepth(float depth);
+vec3 SafeguardLight(vec3 Light);
+float near = 0.1;
+float far = 100.0;
+float ambientIntensity = 0.2;
 
 void main()
 {
     vec3 norm = normalize(NormalView);
     vec3 viewDir = normalize(-FragPosView);
-
-    vec3 result = CalculateDirectionalLight(dirLight, norm, viewDir);
+    vec3 result = vec3(0);
+    result += SafeguardLight(CalculateDirectionalLight(dirLight, norm, viewDir));
 
     for(int i = 0; i < NR_POINT_LIGHTS; i++)
-        result += CalculatePointLight(pointLights[i], norm, FragPosView, viewDir);
+        result += SafeguardLight(CalculatePointLight(pointLights[i], norm, FragPosView, viewDir));
 
-    result += CalculateSpotLight(spotLight, norm, FragPosView, viewDir);
+    result += SafeguardLight(CalculateSpotLight(spotLight, norm, FragPosView, viewDir));
+    if(result == vec3(0.0)) result = vec3(texture(material.Diffuse, TexCoords));
     fragColor = vec4(result, 1.0);
+    // float depth = LinearizeDepth(gl_FragCoord.z) / 10;
+    // fragColor = vec4(vec3(depth), 1.0);
 }
 
 vec3 CalculateDirectionalLight(DirLight light, vec3 normal, vec3 viewDir)
@@ -102,7 +110,7 @@ vec3 CalculateDirectionalLight(DirLight light, vec3 normal, vec3 viewDir)
     vec3 reflectDir = reflect(lightDir, normal);
 
     float diff = max(dot(-lightDir, normal), 0.0);
-    float spec = pow(max(dot(-viewDir, reflectDir), 0.0), material.Shininess);
+    float spec = pow(max(dot(-viewDir, reflectDir), 0.0), max(material.Shininess, 1.0));
 
     vec3 ambient  = light.Ambient  * vec3(texture(material.Diffuse , TexCoords));
     vec3 diffuse  = light.Diffuse  * vec3(texture(material.Diffuse , TexCoords)) * diff;
@@ -118,7 +126,7 @@ vec3 CalculatePointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewD
     vec3 reflectDir = reflect(lightDir, normal);
 
     float diff = max(dot(-lightDir, normal) ,0.0);
-    float spec = pow(max(dot(-viewDir, reflectDir), 0.0), material.Shininess);
+    float spec = pow(max(dot(-viewDir, reflectDir), 0.0), max(material.Shininess, 1.0));
 
     float distance = length(fragPos - lightPosView);
     float attenuation = 1.0 / (light.Constant + light.Linear * distance + light.Quadratic * distance * distance);
@@ -135,7 +143,7 @@ vec3 CalculateSpotLight(SpotLight light, vec3 normal, vec3 fragPos,vec3 viewDir)
     vec3 lightDir = normalize(fragPos);
 
     float diff = max(dot(-lightDir, normal) ,0.0);
-    float spec = pow(max(dot( -viewDir, normal), 0.0), material.Shininess);
+    float spec = pow(max(dot( -viewDir, normal), 0.0), max(material.Shininess, 1.0));
 
     float distance = length(fragPos);
     float attenuation = 1.0 / (light.Constant + light.Linear * distance + light.Quadratic * distance * distance);
@@ -149,4 +157,16 @@ vec3 CalculateSpotLight(SpotLight light, vec3 normal, vec3 fragPos,vec3 viewDir)
     vec3 diffuse  = light.Diffuse  * vec3(texture(material.Diffuse, TexCoords)) * diff;
 
     return (ambient + specular + diffuse) * attenuation * intensity;
+}
+
+float LinearizeDepth(float depth)
+{
+    float z = depth * 2.0 - 1.0;
+    return (2.0 * near * far) / (far + near - z * (far - near));
+}
+
+vec3 SafeguardLight(vec3 Light)
+{
+    if(any(isnan(Light))) return vec3(0.0);
+    return Light;
 }

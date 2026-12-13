@@ -6,7 +6,7 @@ uniform mat4 View;
 uniform mat4 Projection;
 void main()
 {
-    gl_Position = Projection * View * Model * vec4(aPos, 1.0f);
+    gl_Position = Projection * View * Model * vec4(aPos, 1.0);
 }
 
 #Fragment Shader
@@ -14,5 +14,5 @@ void main()
 out vec4 fragColor;
 void main()
 {
-    fragColor = vec4(1.0f);
+    fragColor = vec4(0.0);
 }

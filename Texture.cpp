@@ -24,7 +24,7 @@ Texture::Texture(std::string texturePath, std::string uniformName)
         glGenerateMipmap(GL_TEXTURE_2D);
         stbi_image_free(data);
     }
-    else std::cout << "[ ERROR ] Failed to load texture" << std::endl;
+    else std::cout << "[ ERROR ] Failed to load texture: " << texturePath << std::endl;
     glBindTexture(GL_TEXTURE_2D, currentlyBoundTexture);
 }
 
